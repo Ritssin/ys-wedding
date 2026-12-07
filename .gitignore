@@ -5,6 +5,7 @@ worker-configuration.d.ts
 .env
 .env.*
 .secrets.env
+.secrets.json
 !.dev.vars.example
 dist/
 *.log

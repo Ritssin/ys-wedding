@@ -33,13 +33,11 @@
       "bucket_name": "ys-wedding-photos"
     }
   ],
-  // database_id is assigned by `npx wrangler d1 create ys-wedding`.
-  // Replace the placeholder before the first remote deploy.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "ys-wedding",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "6e864c94-2de9-4634-abde-0fb875fc8bda",
       "migrations_dir": "migrations"
     }
   ],

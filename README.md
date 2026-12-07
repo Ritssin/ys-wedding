@@ -23,83 +23,55 @@ An admin code, entered in the same field, shows a Host mark and can remove photo
 | R2 bucket | `ys-wedding-photos` | `PHOTOS` |
 | D1 database | `ys-wedding` | `DB` |
 
-`database_id` in `wrangler.jsonc` is a placeholder (`00000000-0000-0000-0000-000000000000`). Replace it with the id printed by `wrangler d1 create` before the first remote deploy.
+D1 database `ys-wedding` is `6e864c94-2de9-4634-abde-0fb875fc8bda`, set as `database_id` in `wrangler.jsonc`. The Cloudflare account id stays out of the repo; Actions reads it from `CLOUDFLARE_ACCOUNT_ID`.
 
-Worker secrets (not in git):
+Create the R2 bucket once if it does not exist yet:
 
-| Secret | Purpose |
-| --- | --- |
-| `GUEST_CODE` | Shared guest code. Case-sensitive. Put this on the table QR. |
-| `ADMIN_CODE` | Host code. Can view and delete. Must be different from the guest code. |
+```bash
+npx wrangler r2 bucket create ys-wedding-photos
+```
 
-GitHub Actions secrets, used only by `.github/workflows/deploy.yml`:
+## GitHub Actions secrets
+
+`.github/workflows/deploy.yml` needs these four repository secrets. None of them belong in the repo.
 
 | Secret | Purpose |
 | --- | --- |
 | `CLOUDFLARE_API_TOKEN` | API token that can deploy this Worker |
 | `CLOUDFLARE_ACCOUNT_ID` | Account that owns the `thinkhub.dev` zone |
+| `GUEST_CODE` | Shared guest code. Case-sensitive. Put this on the table QR. |
+| `ADMIN_CODE` | Host code. Can view and delete. Must be different from the guest code. |
 
-The account ID is on the Cloudflare dashboard overview, in the right-hand column. Create the API token from the **Edit Cloudflare Workers** template, limited to this account and the `thinkhub.dev` zone. Creating the bucket, creating the database, and applying migrations also need **Workers R2 Storage: Edit** and **D1: Edit** on that account. Add those permissions if the template does not already include them.
-
-## First-time setup
-
-From this directory, logged into the right account (`npx wrangler login` or the API token env vars above):
-
-```bash
-npx wrangler r2 bucket create ys-wedding-photos
-npx wrangler d1 create ys-wedding
-```
-
-Copy the `database_id` from the create command into `wrangler.jsonc`, then apply the schema:
-
-```bash
-npx wrangler d1 migrations apply ys-wedding --remote -y
-```
+Create the API token from the **Edit Cloudflare Workers** template, limited to this account and the `thinkhub.dev` zone. Applying migrations and binding R2 also need **D1: Edit** and **Workers R2 Storage: Edit** if the template does not already include them.
 
 Pick long random codes (not words from the invitation):
 
 ```bash
-openssl rand -base64 18   # guest
-openssl rand -base64 24   # admin
+openssl rand -base64 18   # GUEST_CODE
+openssl rand -base64 24   # ADMIN_CODE
 ```
 
-The Worker does not exist yet, so secrets cannot be stored ahead of the first upload. Put both in a file that is not committed and deploy once:
-
-```bash
-cat > .secrets.env <<'EOF'
-GUEST_CODE=paste-the-guest-code
-ADMIN_CODE=paste-the-admin-code
-EOF
-npx wrangler deploy --secrets-file .secrets.env
-rm .secrets.env
-```
-
-That deploy publishes the Worker, attaches `ys.thinkhub.dev` (Cloudflare creates the DNS record; the hostname must not already have a conflicting CNAME), and stores both secrets. Later deploys keep the secrets even when they are not sent again.
-
-Change a code later with:
-
-```bash
-npx wrangler secret put GUEST_CODE
-npx wrangler secret put ADMIN_CODE
-```
+Store them as GitHub Actions secrets. The workflow writes them to a temporary JSON file, passes that file to `wrangler deploy --secrets-file`, and deletes the file in the same step. It does not print the codes. Each deploy on `main` sets both secrets again, so the first deploy can create the Worker and later deploys refresh the same codes.
 
 Print a QR code for `https://ys.thinkhub.dev/?code=YOUR_GUEST_CODE`. Do not put the admin code on the tables.
 
-## Deploying after that
+## Deploy
 
-Pushes to `main` run `.github/workflows/deploy.yml`: install, test, typecheck, apply D1 migrations, then `npx wrangler deploy`. The workflow reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from GitHub Actions secrets.
+The first deploy is the GitHub Actions run on merge to `main`. That workflow installs, tests, typechecks, applies D1 migrations, then deploys with the guest and admin codes. Cloudflare creates the DNS record for `ys.thinkhub.dev`; the hostname must not already have a conflicting CNAME.
 
-Manual deploy from a machine that already has the token and account id in the environment:
+`npm run dry-run` (`wrangler deploy --dry-run`) builds the Worker and lists bindings without publishing.
+
+To deploy from a machine instead, export `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then:
 
 ```bash
 npm ci
 npm test
 npm run check
 npx wrangler d1 migrations apply ys-wedding --remote -y
-npx wrangler deploy
+# Write GUEST_CODE and ADMIN_CODE into an untracked JSON file, then:
+npx wrangler deploy --secrets-file .secrets.json
+rm .secrets.json
 ```
-
-`npm run dry-run` (`wrangler deploy --dry-run`) builds the Worker and lists bindings without publishing.
 
 ## Local development
 

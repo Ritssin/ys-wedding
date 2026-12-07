@@ -41,7 +41,25 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Deploy Worker
-        run: npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GUEST_CODE: ${{ secrets.GUEST_CODE }}
+          ADMIN_CODE: ${{ secrets.ADMIN_CODE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          secrets_file="$(mktemp)"
+          trap 'rm -f "$secrets_file"' EXIT
+          node --input-type=module -e '
+            import { writeFileSync } from "node:fs";
+            const file = process.argv[1];
+            const guest = process.env.GUEST_CODE ?? "";
+            const admin = process.env.ADMIN_CODE ?? "";
+            if (!guest || !admin) {
+              console.error("GUEST_CODE and ADMIN_CODE must be set as GitHub Actions secrets.");
+              process.exit(1);
+            }
+            writeFileSync(file, JSON.stringify({ GUEST_CODE: guest, ADMIN_CODE: admin }));
+          ' "$secrets_file"
+          npx wrangler deploy --secrets-file "$secrets_file"
