@@ -1,0 +1,21 @@
+{
+  "name": "ys-wedding",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Private photo album for Yash & Samara's wedding guests.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "dry-run": "wrangler deploy --dry-run",
+    "types": "wrangler types",
+    "check": "wrangler types && tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "db:migrate:local": "wrangler d1 migrations apply ys-wedding --local",
+    "db:migrate:remote": "wrangler d1 migrations apply ys-wedding --remote"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "wrangler": "4.171.1"
+  }
+}

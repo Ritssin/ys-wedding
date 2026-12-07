@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" fill="none">
+  <defs>
+    <radialGradient id="blush" cx="38%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#fbe8e2"/>
+      <stop offset="42%" stop-color="#e7b4ae"/>
+      <stop offset="100%" stop-color="#c57b78"/>
+    </radialGradient>
+    <radialGradient id="peach" cx="36%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#fff1df"/>
+      <stop offset="48%" stop-color="#f0c7a2"/>
+      <stop offset="100%" stop-color="#d39262"/>
+    </radialGradient>
+    <radialGradient id="cream" cx="40%" cy="34%" r="70%">
+      <stop offset="0%" stop-color="#fffaf3"/>
+      <stop offset="55%" stop-color="#f3e0cc"/>
+      <stop offset="100%" stop-color="#e2c2a4"/>
+    </radialGradient>
+    <radialGradient id="leaf" cx="30%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#d5e0c4"/>
+      <stop offset="100%" stop-color="#6e7f5c"/>
+    </radialGradient>
+    <radialGradient id="roseDeep" cx="40%" cy="36%" r="68%">
+      <stop offset="0%" stop-color="#f6d2cc"/>
+      <stop offset="40%" stop-color="#d98986"/>
+      <stop offset="100%" stop-color="#a85a58"/>
+    </radialGradient>
+  </defs>
+  <g opacity="0.95">
+    <ellipse cx="78" cy="214" rx="54" ry="18" fill="url(#leaf)" transform="rotate(-48 78 214)"/>
+    <ellipse cx="118" cy="246" rx="48" ry="15" fill="url(#leaf)" transform="rotate(-18 118 246)"/>
+    <ellipse cx="196" cy="250" rx="50" ry="16" fill="url(#leaf)" transform="rotate(22 196 250)"/>
+    <ellipse cx="246" cy="214" rx="46" ry="15" fill="url(#leaf)" transform="rotate(52 246 214)"/>
+    <ellipse cx="70" cy="150" rx="36" ry="12" fill="url(#leaf)" transform="rotate(-70 70 150)"/>
+    <ellipse cx="250" cy="156" rx="34" ry="12" fill="url(#leaf)" transform="rotate(74 250 156)"/>
+    <path d="M150 250c8 28 18 42 28 54" stroke="#7d8c68" stroke-width="2" stroke-linecap="round"/>
+    <path d="M168 248c18 18 26 40 24 62" stroke="#8ea084" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+  <g>
+    <circle cx="92" cy="168" r="34" fill="url(#cream)"/>
+    <circle cx="84" cy="156" r="12" fill="#fff8f1" opacity="0.85"/>
+    <circle cx="98" cy="174" r="7" fill="#e7cbb4"/>
+    <circle cx="228" cy="176" r="30" fill="url(#peach)"/>
+    <circle cx="220" cy="166" r="10" fill="#fff3e4" opacity="0.8"/>
+    <circle cx="234" cy="182" r="6" fill="#e2b184"/>
+    <circle cx="118" cy="112" r="38" fill="url(#blush)"/>
+    <circle cx="108" cy="100" r="13" fill="#fdecea" opacity="0.85"/>
+    <circle cx="126" cy="118" r="8" fill="#d98986"/>
+    <circle cx="206" cy="108" r="36" fill="url(#roseDeep)"/>
+    <circle cx="196" cy="98" r="12" fill="#f8e4e0" opacity="0.75"/>
+    <circle cx="214" cy="116" r="7" fill="#b86462"/>
+    <circle cx="160" cy="154" r="46" fill="url(#peach)"/>
+    <circle cx="148" cy="140" r="16" fill="#fff6ea" opacity="0.88"/>
+    <circle cx="168" cy="162" r="10" fill="#e0aa78"/>
+    <circle cx="164" cy="150" r="5" fill="#c9845c"/>
+    <circle cx="154" cy="78" r="22" fill="url(#cream)"/>
+    <circle cx="148" cy="72" r="7" fill="#fffaf4"/>
+    <circle cx="188" cy="70" r="16" fill="url(#blush)"/>
+    <circle cx="92" cy="112" r="18" fill="url(#peach)"/>
+    <circle cx="236" cy="124" r="16" fill="url(#cream)"/>
+  </g>
+  <g fill="#c4a15a">
+    <circle cx="64" cy="96" r="2.2"/>
+    <circle cx="52" cy="132" r="1.6"/>
+    <circle cx="270" cy="96" r="2"/>
+    <circle cx="286" cy="140" r="1.5"/>
+    <circle cx="160" cy="48" r="1.8"/>
+  </g>
+</svg>

@@ -1,0 +1,4 @@
+# Local-only secrets for `wrangler dev`. Copy to .dev.vars.
+# These values are examples — pick your own before sharing the album.
+GUEST_CODE="change-me-guest"
+ADMIN_CODE="change-me-admin"
