@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f6efe3" />
+    <meta name="theme-color" content="#7a1f36" />
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content="Private guest album and weekend schedule for Yash and Samara's wedding in Chennai." />
@@ -23,11 +23,14 @@
       </div>
 
       <section id="gate" class="gate" hidden>
+        <div class="hero-bloom" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
         <img class="chandelier" src="/images/chandelier.svg" alt="" />
         <div class="crest" aria-hidden="true"><span>YS</span></div>
-        <h1 class="script-title">Yash &amp; Samara</h1>
         <p class="eyebrow">Wedding guest album</p>
-        <p class="lede">13 &amp; 14 December 2026 · Chennai</p>
+        <h1 class="script-title">Yash &amp; Samara</h1>
+        <p class="dates">13 &amp; 14 December 2026</p>
+        <div class="shimmer" aria-hidden="true"></div>
+        <p class="lede">Chennai</p>
         <form id="gate-form" class="gate-form">
           <label for="guest-code">Guest code</label>
           <input
@@ -54,15 +57,18 @@
 
       <div id="app" class="app" hidden>
         <header class="hero">
-          <img class="bouquet bouquet-left" src="/images/bouquet.svg" alt="" />
-          <img class="bouquet bouquet-right" src="/images/bouquet.svg" alt="" />
-          <img class="chandelier" src="/images/chandelier.svg" alt="" />
-          <div class="crest" aria-hidden="true"><span>YS</span></div>
-          <p class="eyebrow">Wedding guest information</p>
-          <h1 class="script-title">Yash &amp; Samara</h1>
-          <p class="lede">Hotel Turyaa, Chennai</p>
-          <p class="dates">13th &amp; 14th December 2026</p>
-          <p id="host-pill" class="host-pill" hidden>Host</p>
+          <div class="hero-bloom" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="hero-copy">
+            <img class="chandelier" src="/images/chandelier.svg" alt="" />
+            <div class="crest" aria-hidden="true"><span>YS</span></div>
+            <p class="eyebrow">Wedding guest album</p>
+            <h1 class="script-title">Yash &amp; Samara</h1>
+            <p class="dates">13 &amp; 14 December 2026</p>
+            <div class="shimmer" aria-hidden="true"></div>
+            <p class="lede">Chennai · Hotel Turyaa &amp; The Royal Palms</p>
+            <button type="button" class="button cta" data-panel-jump="upload">Share a photo</button>
+            <p id="host-pill" class="host-pill" hidden>Host</p>
+          </div>
         </header>
 
         <nav class="nav" aria-label="Album">
@@ -82,6 +88,86 @@
 
         <main>
           <section id="schedule" class="panel">
+            <div class="section-head">
+              <div class="ornament" aria-hidden="true"><span></span><i>◆</i><span></span></div>
+              <h2>The celebrations</h2>
+              <p>Pick a moment to add what you caught, or to see everyone else’s.</p>
+            </div>
+            <div class="moments">
+              <article class="moment haldi">
+                <p class="moment-kicker"><span aria-hidden="true">💛</span> Sunday 13 December</p>
+                <h3>Haldi</h3>
+                <p>11:30 AM · Hotel Turyaa</p>
+                <div class="moment-actions">
+                  <button type="button" class="button" data-share="haldi">Add photos</button>
+                  <button type="button" class="button secondary" data-view="haldi">View</button>
+                </div>
+              </article>
+              <article class="moment sangeet">
+                <p class="moment-kicker"><span aria-hidden="true">🌙</span> Sunday 13 December</p>
+                <h3>Sundowner Sangeet</h3>
+                <p>6:00 PM onwards · The Royal Palms</p>
+                <div class="moment-actions">
+                  <button type="button" class="button" data-share="sangeet">Add photos</button>
+                  <button type="button" class="button secondary" data-view="sangeet">View</button>
+                </div>
+              </article>
+              <article class="moment chandan">
+                <p class="moment-kicker"><span aria-hidden="true">🌿</span> Monday 14 December</p>
+                <h3>Chandan ceremony</h3>
+                <p>11:00 AM – 12:00 PM · Hotel Turyaa</p>
+                <div class="moment-actions">
+                  <button type="button" class="button" data-share="chandan">Add photos</button>
+                  <button type="button" class="button secondary" data-view="chandan">View</button>
+                </div>
+              </article>
+              <article class="moment baraat">
+                <p class="moment-kicker"><span aria-hidden="true">🥁</span> Monday 14 December</p>
+                <h3>Ghurchadi &amp; Baraat</h3>
+                <p>3:00 PM · The Royal Palms</p>
+                <div class="moment-actions">
+                  <button type="button" class="button" data-share="baraat">Add photos</button>
+                  <button type="button" class="button secondary" data-view="baraat">View</button>
+                </div>
+              </article>
+              <article class="moment varmala">
+                <p class="moment-kicker"><span aria-hidden="true">🌸</span> Monday 14 December</p>
+                <h3>Varmala</h3>
+                <p>5:30 – 6:00 PM · The Royal Palms</p>
+                <div class="moment-actions">
+                  <button type="button" class="button" data-share="varmala">Add photos</button>
+                  <button type="button" class="button secondary" data-view="varmala">View</button>
+                </div>
+              </article>
+              <article class="moment pheras">
+                <p class="moment-kicker"><span aria-hidden="true">🔥</span> Monday 14 December</p>
+                <h3>Pheras</h3>
+                <p>8:00 PM · The Royal Palms</p>
+                <div class="moment-actions">
+                  <button type="button" class="button" data-share="pheras">Add photos</button>
+                  <button type="button" class="button secondary" data-view="pheras">View</button>
+                </div>
+              </article>
+              <article class="moment dinner">
+                <p class="moment-kicker"><span aria-hidden="true">🪔</span> Monday 14 December</p>
+                <h3>Dinner</h3>
+                <p>8:00 PM onwards · The Royal Palms</p>
+                <div class="moment-actions">
+                  <button type="button" class="button" data-share="dinner">Add photos</button>
+                  <button type="button" class="button secondary" data-view="dinner">View</button>
+                </div>
+              </article>
+              <article class="moment candid">
+                <p class="moment-kicker"><span aria-hidden="true">✨</span> Any time</p>
+                <h3>Candid</h3>
+                <p>The in-between moments, wherever you are</p>
+                <div class="moment-actions">
+                  <button type="button" class="button" data-share="candid">Add photos</button>
+                  <button type="button" class="button secondary" data-view="candid">View</button>
+                </div>
+              </article>
+            </div>
+
             <div class="section-head">
               <div class="ornament" aria-hidden="true"><span></span><i>◆</i><span></span></div>
               <h2>Stay &amp; hospitality</h2>
@@ -149,7 +235,6 @@
                 <h4>Haldi</h4>
                 <p class="time">11:30 AM</p>
                 <p class="venue">Hotel Turyaa</p>
-                <button type="button" class="text-link" data-share="haldi">Add photos</button>
               </div>
               <div class="event">
                 <h4>Lunch</h4>
@@ -170,7 +255,6 @@
                 <h4>Sangeet &amp; dinner</h4>
                 <p class="time">6:00 PM onwards</p>
                 <p class="venue">The Royal Palms</p>
-                <button type="button" class="text-link" data-share="sangeet">Add photos</button>
               </div>
             </div>
 
@@ -194,7 +278,6 @@
                 <h4>Chandan ceremony</h4>
                 <p class="time">11:00 AM – 12:00 PM</p>
                 <p class="venue">Hotel Turyaa</p>
-                <button type="button" class="text-link" data-share="chandan">Add photos</button>
               </div>
               <div class="event">
                 <h4>Lunch</h4>
@@ -210,25 +293,21 @@
                 <h4>Ghurchadi &amp; Baraat</h4>
                 <p class="time">3:00 PM</p>
                 <p class="venue">The Royal Palms</p>
-                <button type="button" class="text-link" data-share="baraat">Add photos</button>
               </div>
               <div class="event">
                 <h4>Varmala</h4>
                 <p class="time">5:30 – 6:00 PM *</p>
                 <p class="venue">The Royal Palms</p>
-                <button type="button" class="text-link" data-share="varmala">Add photos</button>
               </div>
               <div class="event">
                 <h4>Pheras</h4>
                 <p class="time">8:00 PM *</p>
                 <p class="venue">The Royal Palms</p>
-                <button type="button" class="text-link" data-share="pheras">Add photos</button>
               </div>
               <div class="event">
                 <h4>Dinner</h4>
                 <p class="time">8:00 PM onwards *</p>
                 <p class="venue">The Royal Palms</p>
-                <button type="button" class="text-link" data-share="dinner">Add photos</button>
               </div>
             </div>
 
