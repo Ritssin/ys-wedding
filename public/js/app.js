@@ -12,10 +12,10 @@
     role: "guest",
     functions: [],
     suggested: "candid",
-    selectedFunction: "haldi",
+    selectedFunction: "mehendi",
     counts: {},
     albums: {},
-    galleryFunction: "haldi",
+    galleryFunction: "mehendi",
     lightbox: [],
     lightboxIndex: 0,
     queue: [],
@@ -516,6 +516,7 @@
   }
 
   const MOOD = {
+    mehendi: "💚",
     haldi: "💛",
     sangeet: "🌙",
     chandan: "🌿",
@@ -536,6 +537,7 @@
     if (label.startsWith("Ghurchadi")) return "Baraat";
     if (label.startsWith("Candid")) return "Candid";
     if (label.startsWith("Chandan")) return "Chandan";
+    if (label.startsWith("Mehendi")) return "Mehendi";
     return label;
   }
 

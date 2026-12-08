@@ -47,7 +47,9 @@ test("image sniff accepts photos and rejects markup", () => {
   assert.equal(detectImage(Uint8Array.of(1, 2, 3)), null);
 });
 
-test("suggested album follows the Chennai wedding clock", () => {
+test("suggested album follows the wedding clock", () => {
+  assert.equal(suggestedFunctionId(new Date("2026-12-10T06:30:00Z")), "mehendi");
+  assert.equal(suggestedFunctionId(new Date("2026-12-11T04:00:00Z")), "candid");
   assert.equal(suggestedFunctionId(new Date("2026-12-13T05:30:00Z")), "haldi");
   assert.equal(suggestedFunctionId(new Date("2026-12-13T12:30:00Z")), "sangeet");
   assert.equal(suggestedFunctionId(new Date("2026-12-14T05:30:00Z")), "chandan");

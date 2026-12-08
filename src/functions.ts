@@ -1,5 +1,11 @@
 export const FUNCTIONS = [
   {
+    id: "mehendi",
+    label: "Mehendi",
+    when: "Thursday 10 December · 12:00 PM onwards",
+    venue: "Udman Hotel, Gurugram",
+  },
+  {
     id: "haldi",
     label: "Haldi",
     when: "Sunday 13 December · 11:30 AM",
@@ -58,8 +64,9 @@ export function isFunctionId(value: string): value is FunctionId {
 }
 
 /**
- * Pick a sensible album tab from the wedding clock in Chennai.
- * Outside 13–14 December 2026, candid is the open bucket.
+ * Pick a sensible album tab from the wedding clock in India.
+ * Mehendi is 10 December in Gurugram; the Chennai celebrations are 13–14 December.
+ * Other days use the candid bucket.
  */
 export function suggestedFunctionId(now: Date): FunctionId {
   const parts = new Intl.DateTimeFormat("en-GB", {
@@ -81,6 +88,7 @@ export function suggestedFunctionId(now: Date): FunctionId {
   const minutes = hour * 60 + read("minute");
 
   if (year !== 2026 || month !== 12) return "candid";
+  if (day === 10) return "mehendi";
   if (day === 13) return minutes < 16 * 60 ? "haldi" : "sangeet";
   if (day === 14) {
     if (minutes < 13 * 60) return "chandan";

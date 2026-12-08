@@ -231,6 +231,19 @@ p, h1, h2, h3, h4 { overflow-wrap: break-word; }
 .moment > p:last-of-type { margin: 0 0 12px; }
 .moment-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .moment .button, .moment .button.secondary { padding: 10px 14px; min-height: 44px; }
+.moment p { margin: 0 0 4px; }
+.moment-place, .moment-note { font-size: 0.95rem; line-height: 1.4; }
+.moment-actions { margin-top: 10px; }
+.moment.mehendi {
+  background: linear-gradient(155deg, #d7f6e4 0%, #1f7a6d 46%, #143d5c 100%);
+  color: #f4fffb;
+}
+.moment.mehendi .button { background: #f4fffb; color: #12324a; }
+.moment.mehendi .button.secondary {
+  background: transparent;
+  color: #f4fffb;
+  border-color: rgba(244, 255, 251, 0.75);
+}
 .moment.haldi { background: linear-gradient(155deg, #fff1c2, #f0b429); color: #3f2904; }
 .moment.sangeet { background: linear-gradient(155deg, #2a2140, #a85a42 80%); color: #fff7ef; }
 .moment.chandan { background: linear-gradient(155deg, #f8ecd8, #d7b07a); color: #3f2a12; }
@@ -342,7 +355,6 @@ input[type="text"] {
   box-shadow: none;
 }
 .button.danger { background: transparent; border-color: var(--rani); color: var(--maroon); box-shadow: none; }
-.button.cta { margin-top: 14px; min-width: min(100%, 240px); font-size: 1.05rem; padding: 15px 22px; }
 .button:disabled { opacity: 0.45; cursor: not-allowed; }
 .button input[type="file"] {
   position: absolute;
@@ -481,7 +493,6 @@ input[type="text"] {
   .crest { width: 64px; height: 64px; }
   .crest span { font-size: 1.85rem; }
   .script-title { font-size: clamp(2.35rem, 11vw, 3.1rem); line-height: 1.08; }
-  .button.cta { margin-top: 8px; padding: 12px 16px; }
   .section-head { margin-top: 16px; }
 }
 @media (min-width: 640px) {

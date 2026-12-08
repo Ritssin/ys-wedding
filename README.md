@@ -1,12 +1,12 @@
 # Yash & Samara · wedding album
 
-A private, mobile-first album for guests at Yash & Samara’s wedding (13–14 December 2026, Chennai). Guests enter a shared code, pick the celebration, and upload photos from their phones. Everyone with the code can browse the album.
+A private, mobile-first album for guests at Yash & Samara’s celebrations (10 December 2026 in Gurugram, and 13–14 December 2026 in Chennai). Guests enter a shared code, pick the celebration, and upload photos from their phones. Everyone with the code can browse the album.
 
 The site is one Cloudflare Worker with static assets, served at [ys.thinkhub.dev](https://ys.thinkhub.dev). Photos live in R2. Titles, names, and sort order live in D1.
 
 ## What guests can do
 
-- Read the weekend schedule (Hotel Turyaa and The Royal Palms).
+- Read the schedule (Mehendi at Udman Hotel, Gurugram, then Hotel Turyaa and The Royal Palms in Chennai).
 - Choose a celebration, select several photos or take one, and optionally add their name.
 - Large photos are resized on the phone (long edge about 2560px, JPEG quality 0.86) before upload. Smaller JPEGs are sent as-is. HEIC photos are converted when the phone can decode them, and uploaded as HEIC when it cannot.
 - Browse each celebration newest-first, open a photo, and download it.
@@ -88,6 +88,7 @@ Open http://127.0.0.1:8787 and enter the guest code from `.dev.vars`. Local R2 a
 
 Photos are grouped into:
 
+- Mehendi
 - Haldi
 - Sundowner Sangeet & Dinner
 - Chandan Ceremony
