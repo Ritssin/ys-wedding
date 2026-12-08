@@ -1,0 +1,65 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: deploy-ys-wedding
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Typecheck
+        run: npm run check
+
+      - name: Apply D1 migrations
+        run: npx wrangler d1 migrations apply ys-wedding --remote -y
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Deploy Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GUEST_CODE: ${{ secrets.GUEST_CODE }}
+          ADMIN_CODE: ${{ secrets.ADMIN_CODE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          secrets_file="$(mktemp)"
+          trap 'rm -f "$secrets_file"' EXIT
+          node --input-type=module -e '
+            import { writeFileSync } from "node:fs";
+            const file = process.argv[1];
+            const guest = process.env.GUEST_CODE ?? "";
+            const admin = process.env.ADMIN_CODE ?? "";
+            if (!guest || !admin) {
+              console.error("GUEST_CODE and ADMIN_CODE must be set as GitHub Actions secrets.");
+              process.exit(1);
+            }
+            writeFileSync(file, JSON.stringify({ GUEST_CODE: guest, ADMIN_CODE: admin }));
+          ' "$secrets_file"
+          npx wrangler deploy --secrets-file "$secrets_file"

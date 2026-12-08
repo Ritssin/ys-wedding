@@ -1,0 +1,17 @@
+{
+  "name": "Yash & Samara",
+  "short_name": "Y & S",
+  "description": "A private photo album for Yash and Samara's wedding guests.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6efe3",
+  "theme_color": "#6b3a38",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

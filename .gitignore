@@ -1,0 +1,12 @@
+node_modules/
+worker-configuration.d.ts
+.wrangler/
+.dev.vars
+.env
+.env.*
+.secrets.env
+.secrets.json
+!.dev.vars.example
+dist/
+*.log
+.DS_Store
