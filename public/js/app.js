@@ -130,6 +130,12 @@
       showPanel("upload");
     });
   });
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.galleryFunction = button.dataset.view;
+      showPanel("gallery");
+    });
+  });
 
   function renderUploadChips() {
     const row = $("upload-functions");
@@ -139,8 +145,8 @@
       button.type = "button";
       button.role = "radio";
       button.setAttribute("aria-checked", item.id === state.selectedFunction ? "true" : "false");
-      button.className = item.id === state.selectedFunction ? "is-active" : "";
-      button.textContent = item.label;
+      button.className = `chip ${item.id}${item.id === state.selectedFunction ? " is-active" : ""}`;
+      button.textContent = chipLabel(item, false);
       button.addEventListener("click", () => {
         state.selectedFunction = item.id;
         renderUploadChips();
@@ -490,8 +496,9 @@
       const button = document.createElement("button");
       button.type = "button";
       button.role = "tab";
+      button.className = `chip ${item.id}`;
       button.setAttribute("aria-selected", item.id === state.galleryFunction ? "true" : "false");
-      button.textContent = shortLabel(item.label);
+      button.textContent = chipLabel(item, true);
       const count = state.counts[item.id] || 0;
       if (count) {
         const badge = document.createElement("span");
@@ -506,6 +513,22 @@
       });
       row.append(button);
     }
+  }
+
+  const MOOD = {
+    haldi: "💛",
+    sangeet: "🌙",
+    chandan: "🌿",
+    baraat: "🥁",
+    varmala: "🌸",
+    pheras: "🔥",
+    dinner: "🪔",
+    candid: "✨",
+  };
+
+  function chipLabel(item, short) {
+    const name = short ? shortLabel(item.label) : item.label;
+    return `${MOOD[item.id] || ""} ${name}`.trim();
   }
 
   function shortLabel(label) {
