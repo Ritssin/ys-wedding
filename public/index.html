@@ -405,9 +405,13 @@
             <div class="section-head">
               <div class="ornament" aria-hidden="true"><span></span><i>◆</i><span></span></div>
               <h2>The album</h2>
-              <p>Newest photos first. Tap one to see it larger, or to download it.</p>
+              <p>Newest photos first. A heart is one tap from this phone, and tapping again takes it back.</p>
             </div>
             <div id="function-tabs" class="chip-row tabs" role="tablist" aria-label="Celebrations"></div>
+            <section id="featured" class="featured" hidden>
+              <h3>Featured</h3>
+              <div id="featured-row" class="featured-row"></div>
+            </section>
             <p id="gallery-status" class="status" role="status"></p>
             <div id="photo-grid" class="photo-grid"></div>
             <button id="load-more" class="button secondary" type="button" hidden>Load more</button>
@@ -434,7 +438,9 @@
         <figcaption id="lightbox-fallback" hidden>Preview isn’t available on this phone. You can still download the photo.</figcaption>
       </figure>
       <div class="lightbox-actions">
+        <button id="lightbox-like" class="heart" type="button" aria-pressed="false">♡ 0</button>
         <a id="lightbox-download" class="button" href="/" download>Download</a>
+        <button id="lightbox-pin" class="button secondary" type="button" hidden>Pin</button>
         <button id="lightbox-delete" class="button danger" type="button" hidden>Remove photo</button>
       </div>
     </dialog>
