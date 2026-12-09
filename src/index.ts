@@ -8,6 +8,7 @@ import {
   type Session,
 } from "./auth";
 import { FUNCTIONS, isFunctionId, suggestedFunctionId } from "./functions";
+import { FEATURED_LIMIT, nextLike, parseVibrancy } from "./gallery";
 import { errorJson, HttpError, json } from "./http";
 import { detectImage } from "./images";
 
@@ -40,6 +41,10 @@ interface PhotoRow {
   height: number | null;
   has_thumb: number;
   created_at: number;
+  vibrancy: number;
+  like_count: number;
+  pinned: number;
+  liked: number;
 }
 
 function albumConfigured(env: Env): boolean {
@@ -112,6 +117,10 @@ async function handleSession(request: Request, env: Env): Promise<Response> {
   });
 }
 
+const PHOTO_COLUMNS = `p.id, p.function_id, p.uploader, p.content_type, p.width, p.height,
+  p.has_thumb, p.created_at, p.vibrancy, p.like_count, p.pinned,
+  CASE WHEN l.device_id IS NOT NULL THEN 1 ELSE 0 END AS liked`;
+
 function photoJson(row: PhotoRow) {
   return {
     id: row.id,
@@ -122,22 +131,33 @@ function photoJson(row: PhotoRow) {
     height: row.height,
     hasThumb: row.has_thumb === 1,
     createdAt: row.created_at,
+    vibrancy: Number(row.vibrancy),
+    likeCount: Number(row.like_count) || 0,
+    pinned: row.pinned === 1,
+    liked: row.liked === 1,
   };
+}
+
+function deviceIdFrom(value: string | null): string {
+  if (!value || !UUID.test(value)) return "";
+  return value.toLowerCase();
 }
 
 async function listPhotos(url: URL, env: Env): Promise<Response> {
   const functionId = url.searchParams.get("function") ?? "";
   if (!isFunctionId(functionId)) throw new HttpError(400, "Choose a celebration to view.");
   const cursor = decodeCursor(url.searchParams.get("cursor"));
+  const deviceId = deviceIdFrom(url.searchParams.get("device"));
   const rows = await env.DB.prepare(
-    `SELECT id, function_id, uploader, content_type, width, height, has_thumb, created_at
-     FROM photos
-     WHERE function_id = ?1
-       AND (?2 = 0 OR created_at < ?3 OR (created_at = ?3 AND id < ?4))
-     ORDER BY created_at DESC, id DESC
+    `SELECT ${PHOTO_COLUMNS}
+     FROM photos p
+     LEFT JOIN likes l ON l.photo_id = p.id AND l.device_id = ?6
+     WHERE p.function_id = ?1
+       AND (?2 = 0 OR p.created_at < ?3 OR (p.created_at = ?3 AND p.id < ?4))
+     ORDER BY p.created_at DESC, p.id DESC
      LIMIT ?5`,
   )
-    .bind(functionId, cursor ? 1 : 0, cursor?.createdAt ?? 0, cursor?.id ?? "", PAGE_SIZE + 1)
+    .bind(functionId, cursor ? 1 : 0, cursor?.createdAt ?? 0, cursor?.id ?? "", PAGE_SIZE + 1, deviceId)
     .all<PhotoRow>();
   const page = rows.results.slice(0, PAGE_SIZE);
   const last = page.at(-1);
@@ -155,6 +175,27 @@ async function photoCounts(env: Env): Promise<Response> {
     if (isFunctionId(row.function_id)) counts[row.function_id] = Number(row.n) || 0;
   }
   return json({ counts });
+}
+
+async function featuredPhotos(url: URL, env: Env): Promise<Response> {
+  const functionId = url.searchParams.get("function") ?? "";
+  if (!isFunctionId(functionId)) throw new HttpError(400, "Choose a celebration to view.");
+  const deviceId = deviceIdFrom(url.searchParams.get("device"));
+  const rows = await env.DB.prepare(
+    `SELECT ${PHOTO_COLUMNS}
+     FROM photos p
+     LEFT JOIN likes l ON l.photo_id = p.id AND l.device_id = ?2
+     WHERE p.function_id = ?1
+     ORDER BY p.pinned DESC,
+              CASE WHEN p.like_count > 0 THEN 1 ELSE 0 END DESC,
+              p.like_count DESC,
+              p.vibrancy DESC,
+              p.created_at DESC
+     LIMIT ?3`,
+  )
+    .bind(functionId, deviceId, FEATURED_LIMIT)
+    .all<PhotoRow>();
+  return json({ photos: rows.results.map(photoJson) });
 }
 
 function decodeCursor(value: string | null): { createdAt: number; id: string } | null {
@@ -222,6 +263,13 @@ async function uploadPhoto(request: Request, env: Env, role: Role): Promise<Resp
   const uploader = cleanUploader(form.get("uploader"));
   const width = optionalDimension(form.get("width"));
   const height = optionalDimension(form.get("height"));
+  const vibrancyValue = form.get("vibrancy");
+  let vibrancy: number;
+  try {
+    vibrancy = parseVibrancy(typeof vibrancyValue === "string" ? vibrancyValue : null);
+  } catch {
+    throw new HttpError(400, "That colour score is not valid.");
+  }
   const id = crypto.randomUUID();
   const createdAt = Date.now();
   const fullKey = `photos/${id}/full`;
@@ -244,8 +292,8 @@ async function uploadPhoto(request: Request, env: Env, role: Role): Promise<Resp
   try {
     const saved = await env.DB.prepare(
       `INSERT INTO photos
-        (id, function_id, uploader, content_type, original_name, bytes, width, height, has_thumb, created_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)`,
+        (id, function_id, uploader, content_type, original_name, bytes, width, height, has_thumb, created_at, vibrancy)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`,
     )
       .bind(
         id,
@@ -258,6 +306,7 @@ async function uploadPhoto(request: Request, env: Env, role: Role): Promise<Resp
         height,
         hasThumb ? 1 : 0,
         createdAt,
+        vibrancy,
       )
       .run();
     if (!saved.success) throw new Error("D1 insert was not successful");
@@ -289,6 +338,10 @@ async function uploadPhoto(request: Request, env: Env, role: Role): Promise<Resp
         height,
         hasThumb,
         createdAt,
+        vibrancy,
+        likeCount: 0,
+        pinned: false,
+        liked: false,
       },
     },
     201,
@@ -337,10 +390,77 @@ async function deletePhoto(env: Env, id: string, role: Role): Promise<Response> 
   if (!UUID.test(id)) throw new HttpError(404, "That photo could not be found.");
   const existing = await env.DB.prepare("SELECT id FROM photos WHERE id = ?1").bind(id).first();
   if (!existing) throw new HttpError(404, "That photo could not be found.");
-  await env.DB.prepare("DELETE FROM photos WHERE id = ?1").bind(id).run();
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM likes WHERE photo_id = ?1").bind(id),
+    env.DB.prepare("DELETE FROM photos WHERE id = ?1").bind(id),
+  ]);
   await env.PHOTOS.delete([`photos/${id}/full`, `photos/${id}/thumb`]);
   console.log(JSON.stringify({ message: "photo_deleted", id }));
   return json({ ok: true });
+}
+
+async function readJsonObject(request: Request, maxBytes: number): Promise<Record<string, unknown>> {
+  const declared = Number(request.headers.get("content-length") ?? "0");
+  if (declared > maxBytes) throw new HttpError(413, "That request is too large.");
+  const text = await request.text();
+  if (text.length > maxBytes) throw new HttpError(413, "That request is too large.");
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    throw new HttpError(400, "The request could not be read.");
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    throw new HttpError(400, "The request could not be read.");
+  }
+  return body as Record<string, unknown>;
+}
+
+async function toggleLike(request: Request, env: Env, id: string): Promise<Response> {
+  if (!UUID.test(id)) throw new HttpError(404, "That photo could not be found.");
+  const body = await readJsonObject(request, 256);
+  const deviceId = typeof body.deviceId === "string" ? deviceIdFrom(body.deviceId) : "";
+  if (!deviceId) throw new HttpError(400, "This phone could not be recognised.");
+  const photo = await env.DB.prepare("SELECT like_count FROM photos WHERE id = ?1")
+    .bind(id)
+    .first<{ like_count: number }>();
+  if (!photo) throw new HttpError(404, "That photo could not be found.");
+  const existing = await env.DB.prepare(
+    "SELECT 1 AS n FROM likes WHERE photo_id = ?1 AND device_id = ?2",
+  )
+    .bind(id, deviceId)
+    .first();
+  const next = nextLike(Boolean(existing), Number(photo.like_count) || 0);
+  if (next.liked) {
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO likes (photo_id, device_id, created_at) VALUES (?1, ?2, ?3)").bind(
+        id,
+        deviceId,
+        Date.now(),
+      ),
+      env.DB.prepare("UPDATE photos SET like_count = like_count + 1 WHERE id = ?1").bind(id),
+    ]);
+  } else {
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM likes WHERE photo_id = ?1 AND device_id = ?2").bind(id, deviceId),
+      env.DB.prepare("UPDATE photos SET like_count = MAX(0, like_count - 1) WHERE id = ?1").bind(id),
+    ]);
+  }
+  const fresh = await env.DB.prepare("SELECT like_count FROM photos WHERE id = ?1")
+    .bind(id)
+    .first<{ like_count: number }>();
+  return json({ liked: next.liked, likeCount: Number(fresh?.like_count) || 0 });
+}
+
+async function setPinned(request: Request, env: Env, id: string, role: Role): Promise<Response> {
+  if (role !== "admin") throw new HttpError(403, "Only the hosts can feature a photo.");
+  if (!UUID.test(id)) throw new HttpError(404, "That photo could not be found.");
+  const body = await readJsonObject(request, 128);
+  if (typeof body.pinned !== "boolean") throw new HttpError(400, "Say whether this photo should be pinned.");
+  const existing = await env.DB.prepare("SELECT id FROM photos WHERE id = ?1").bind(id).first();
+  if (!existing) throw new HttpError(404, "That photo could not be found.");
+  await env.DB.prepare("UPDATE photos SET pinned = ?2 WHERE id = ?1").bind(id, body.pinned ? 1 : 0).run();
+  return json({ pinned: body.pinned });
 }
 
 async function handleApi(request: Request, env: Env, url: URL): Promise<Response> {
@@ -351,8 +471,18 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
 
   const session = await requireSession(request, env);
   if (pathname === "/api/photos/counts" && request.method === "GET") return photoCounts(env);
+  if (pathname === "/api/photos/featured" && request.method === "GET") return featuredPhotos(url, env);
   if (pathname === "/api/photos" && request.method === "GET") return listPhotos(url, env);
   if (pathname === "/api/photos" && request.method === "POST") return uploadPhoto(request, env, session.role);
+
+  const likeMatch = /^\/api\/photos\/([^/]+)\/like$/.exec(pathname);
+  if (likeMatch && request.method === "POST") {
+    return toggleLike(request, env, (likeMatch[1] ?? "").toLowerCase());
+  }
+  const pinMatch = /^\/api\/photos\/([^/]+)\/pin$/.exec(pathname);
+  if (pinMatch && request.method === "POST") {
+    return setPinned(request, env, (pinMatch[1] ?? "").toLowerCase(), session.role);
+  }
 
   const match = /^\/api\/photos\/([^/]+)\/(full|thumb)$/.exec(pathname);
   if (match && request.method === "GET") {

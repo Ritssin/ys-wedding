@@ -18,6 +18,7 @@
     galleryFunction: "mehendi",
     lightbox: [],
     lightboxIndex: 0,
+    featured: [],
     queue: [],
     uploading: false,
   };
@@ -219,6 +220,7 @@
       if (isHeic(file) && file.size <= 12 * 1024 * 1024) {
         item.fullBlob = file;
         item.passthrough = true;
+        item.vibrancy = 0.5;
         item.status = "ready";
         item.error = "Will upload the original HEIC file.";
         return;
@@ -231,6 +233,7 @@
       item.width = Math.max(1, Math.round(source.width * scale));
       item.height = Math.max(1, Math.round(source.height * scale));
       const jpeg = isJpeg(file);
+      item.vibrancy = vibrancyScore(source);
       const thumb = await canvasBlob(source, THUMB_EDGE, THUMB_QUALITY);
       item.thumbBlob = thumb;
       if (thumb) item.previewUrl = URL.createObjectURL(thumb);
@@ -245,6 +248,48 @@
     } finally {
       if (source && typeof source.close === "function") source.close();
     }
+  }
+
+  function vibrancyScore(source) {
+    const size = 48;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) return 0.5;
+    context.drawImage(source, 0, 0, size, size);
+    let pixels;
+    try {
+      pixels = context.getImageData(0, 0, size, size).data;
+    } catch {
+      return 0.5;
+    }
+    let saturation = 0;
+    let brightness = 0;
+    const count = pixels.length / 4;
+    for (let i = 0; i < pixels.length; i += 4) {
+      const r = pixels[i] / 255;
+      const g = pixels[i + 1] / 255;
+      const b = pixels[i + 2] / 255;
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const light = (max + min) / 2;
+      const delta = max - min;
+      saturation += delta === 0 ? 0 : delta / (1 - Math.abs(2 * light - 1) || 1);
+      brightness += light;
+    }
+    const meanSaturation = saturation / count;
+    const meanBrightness = brightness / count;
+    const brightnessFactor = 1 - Math.min(1, Math.abs(meanBrightness - 0.55) * 1.7);
+    return Math.max(0, Math.min(1, meanSaturation * (0.35 + 0.65 * brightnessFactor)));
+  }
+
+  function deviceId() {
+    const stored = localStorage.getItem("ys-device");
+    if (stored && /^[0-9a-f-]{36}$/i.test(stored)) return stored;
+    const created = crypto.randomUUID();
+    localStorage.setItem("ys-device", created);
+    return created;
   }
 
   function looksLikeImage(file) {
@@ -446,6 +491,7 @@
     if (item.height) form.set("height", String(item.height));
     const filename = item.passthrough ? item.name || "photo.heic" : "photo.jpg";
     form.set("file", item.fullBlob, filename);
+    form.set("vibrancy", String(Number.isFinite(item.vibrancy) ? item.vibrancy : 0.5));
     if (item.thumbBlob) form.set("thumb", item.thumbBlob, "thumb.jpg");
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
@@ -482,6 +528,7 @@
   });
 
   function noteUploaded(photo) {
+    normalizePhoto(photo);
     state.counts[photo.functionId] = (state.counts[photo.functionId] || 0) + 1;
     const bucket = state.albums[photo.functionId];
     if (bucket?.loaded) bucket.photos.unshift(photo);
@@ -541,8 +588,148 @@
     return label;
   }
 
+  function normalizePhoto(photo) {
+    photo.likeCount = Number(photo.likeCount) || 0;
+    photo.vibrancy = Number.isFinite(Number(photo.vibrancy)) ? Number(photo.vibrancy) : 0.5;
+    photo.liked = Boolean(photo.liked);
+    photo.pinned = Boolean(photo.pinned);
+    return photo;
+  }
+
+  function heartLabel(photo) {
+    return `${photo.liked ? "♥" : "♡"} ${photo.likeCount}`;
+  }
+
+  function photosNamed(id) {
+    const found = [];
+    for (const bucket of Object.values(state.albums)) {
+      for (const photo of bucket.photos) if (photo.id === id) found.push(photo);
+    }
+    for (const photo of state.featured) if (photo.id === id) found.push(photo);
+    for (const photo of state.lightbox) if (photo.id === id) found.push(photo);
+    return found;
+  }
+
+  async function loadFeatured() {
+    const id = state.galleryFunction;
+    const params = new URLSearchParams({ function: id, device: deviceId() });
+    try {
+      const response = await fetch(`/api/photos/featured?${params}`, { cache: "no-store" });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || "Featured photos could not be loaded.");
+      if (state.galleryFunction !== id) return;
+      state.featured = (body.photos || []).map(normalizePhoto);
+    } catch {
+      if (state.galleryFunction === id) state.featured = [];
+    }
+    if (state.galleryFunction === id) renderFeatured();
+  }
+
+  function renderFeatured() {
+    const strip = $("featured");
+    const row = $("featured-row");
+    row.replaceChildren();
+    if (!state.featured.length) {
+      strip.hidden = true;
+      return;
+    }
+    strip.hidden = false;
+    for (const photo of state.featured) {
+      const card = document.createElement("article");
+      card.className = "featured-card";
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = "featured-open";
+      const label = functionById(photo.functionId)?.label || "Photo";
+      open.setAttribute("aria-label", `View featured ${label} photo`);
+      const img = document.createElement("img");
+      img.alt = "";
+      img.decoding = "async";
+      img.src = photo.hasThumb ? `/api/photos/${photo.id}/thumb` : `/api/photos/${photo.id}/full`;
+      open.append(img);
+      open.addEventListener("click", () => openPhoto(photo));
+      const meta = document.createElement("div");
+      meta.className = "featured-meta";
+      const tag = document.createElement("span");
+      tag.className = "featured-tag";
+      tag.textContent = shortLabel(label);
+      const like = likeButton(photo);
+      meta.append(tag, like);
+      card.append(open, meta);
+      row.append(card);
+    }
+  }
+
+  function likeButton(photo) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = photo.liked ? "heart is-liked" : "heart";
+    button.setAttribute("aria-pressed", photo.liked ? "true" : "false");
+    button.setAttribute("aria-label", photo.liked ? "Remove your like" : "Like this photo");
+    button.textContent = heartLabel(photo);
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      void toggleLike(photo);
+    });
+    return button;
+  }
+
+  async function toggleLike(photo) {
+    const copies = photosNamed(photo.id);
+    const previous = copies.map((item) => ({ item, liked: item.liked, likeCount: item.likeCount }));
+    const optimistic = !photo.liked;
+    const optimisticCount = Math.max(0, photo.likeCount + (optimistic ? 1 : -1));
+    for (const item of copies) {
+      item.liked = optimistic;
+      item.likeCount = optimisticCount;
+    }
+    renderGrid();
+    renderFeatured();
+    renderLightbox();
+    try {
+      const response = await fetch(`/api/photos/${photo.id}/like`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deviceId: deviceId() }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        showGate("Enter the guest code to keep sharing.");
+        throw new Error("locked");
+      }
+      if (!response.ok) throw new Error(body.error || "The like could not be saved.");
+      for (const item of photosNamed(photo.id)) {
+        item.liked = Boolean(body.liked);
+        item.likeCount = Number(body.likeCount) || 0;
+      }
+      void loadFeatured();
+    } catch {
+      for (const snap of previous) {
+        snap.item.liked = snap.liked;
+        snap.item.likeCount = snap.likeCount;
+      }
+    }
+    renderGrid();
+    renderFeatured();
+    renderLightbox();
+  }
+
+  function openPhoto(photo) {
+    const bucket = album(photo.functionId);
+    const index = bucket.photos.findIndex((item) => item.id === photo.id);
+    if (index >= 0) {
+      openLightbox(index);
+      return;
+    }
+    state.lightbox = [photo];
+    state.lightboxIndex = 0;
+    renderLightbox();
+    $("lightbox").showModal();
+  }
+
   async function openGallery() {
     renderTabs();
+    void loadFeatured();
     if (!Object.keys(state.counts).length) {
       try {
         const body = await fetch("/api/photos/counts", { cache: "no-store" }).then((response) => response.json());
@@ -564,7 +751,7 @@
     }
     bucket.loading = true;
     $("gallery-status").textContent = bucket.photos.length ? "" : "Gathering photos…";
-    const params = new URLSearchParams({ function: id });
+    const params = new URLSearchParams({ function: id, device: deviceId() });
     if (more && bucket.cursor) params.set("cursor", bucket.cursor);
     try {
       const response = await fetch(`/api/photos?${params}`, { cache: "no-store" });
@@ -575,7 +762,8 @@
       }
       if (!response.ok) throw new Error(body.error || "The album couldn't be loaded.");
       if (state.galleryFunction !== id) return;
-      bucket.photos = more ? bucket.photos.concat(body.photos || []) : body.photos || [];
+      const incoming = (body.photos || []).map(normalizePhoto);
+      bucket.photos = more ? bucket.photos.concat(incoming) : incoming;
       bucket.cursor = body.nextCursor;
       bucket.done = !body.nextCursor;
       bucket.loaded = true;
@@ -606,8 +794,11 @@
       return;
     }
     bucket.photos.forEach((photo, index) => {
+      const tile = document.createElement("article");
+      tile.className = "tile";
       const button = document.createElement("button");
       button.type = "button";
+      button.className = "tile-open";
       const label = functionById(photo.functionId)?.label || "photo";
       button.setAttribute("aria-label", photo.uploader ? `View ${label} photo from ${photo.uploader}` : `View ${label} photo`);
       const img = document.createElement("img");
@@ -623,7 +814,8 @@
       });
       button.append(img);
       button.addEventListener("click", () => openLightbox(index));
-      grid.append(button);
+      tile.append(button, likeButton(photo));
+      grid.append(tile);
     });
   }
 
@@ -661,6 +853,13 @@
     const download = $("lightbox-download");
     download.href = `/api/photos/${photo.id}/full?download=1`;
     download.setAttribute("download", "");
+    const like = $("lightbox-like");
+    like.className = photo.liked ? "heart is-liked" : "heart";
+    like.setAttribute("aria-pressed", photo.liked ? "true" : "false");
+    like.textContent = heartLabel(photo);
+    const pin = $("lightbox-pin");
+    pin.hidden = state.role !== "admin";
+    pin.textContent = photo.pinned ? "Unpin" : "Pin";
     $("lightbox-delete").hidden = state.role !== "admin";
     $("lightbox-prev").disabled = state.lightboxIndex === 0;
     $("lightbox-next").disabled = state.lightboxIndex >= state.lightbox.length - 1;
@@ -685,6 +884,24 @@
 
   $("lightbox-prev").addEventListener("click", () => stepLightbox(-1));
   $("lightbox-next").addEventListener("click", () => stepLightbox(1));
+  $("lightbox-like").addEventListener("click", () => {
+    const photo = state.lightbox[state.lightboxIndex];
+    if (photo) void toggleLike(photo);
+  });
+  $("lightbox-pin").addEventListener("click", async () => {
+    const photo = state.lightbox[state.lightboxIndex];
+    if (!photo) return;
+    const response = await fetch(`/api/photos/${photo.id}/pin`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pinned: !photo.pinned }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) return;
+    for (const item of photosNamed(photo.id)) item.pinned = Boolean(body.pinned);
+    renderLightbox();
+    void loadFeatured();
+  });
   $("lightbox-close").addEventListener("click", () => $("lightbox").close());
   $("lightbox").addEventListener("click", (event) => {
     if (event.target === $("lightbox")) $("lightbox").close();
@@ -720,6 +937,8 @@
     if (state.lightboxIndex >= state.lightbox.length) state.lightboxIndex = Math.max(0, state.lightbox.length - 1);
     renderTabs();
     renderGrid();
+    state.featured = state.featured.filter((item) => item.id !== photo.id);
+    renderFeatured();
     if (!state.lightbox.length) $("lightbox").close();
     else renderLightbox();
   });

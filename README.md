@@ -98,6 +98,8 @@ Photos are grouped into:
 - Dinner
 - Candid / Other moments
 
+The gallery opens with a Featured row for the celebration you are viewing: pinned photos, then photos with likes, then the most colourful. A heart is one like per phone. Older photos keep a neutral colour score of 0.5 until a new upload measures one.
+
 Uploads are limited to 30 photos at a time, 12 MB each after preparation, JPEG / PNG / WebP / GIF / HEIC only. The schedule on the home page follows the guest information card, including breakfast, lunch, the pool, transport, and the sundowner and varmala notes. The card’s assistance line says to call a number that was left blank, so the site asks guests to contact the hosts and mention the wedding instead of inventing a phone number.
 
 ## Fonts

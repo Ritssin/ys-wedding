@@ -439,17 +439,76 @@ input[type="text"] {
 }
 .photo-grid .empty { grid-column: 1 / -1; text-align: center; padding: 24px 8px; color: var(--muted); }
 .photo-grid .empty strong { display: block; font-family: var(--serif); font-size: 1.7rem; color: var(--maroon); font-weight: 600; }
-.photo-grid button {
-  min-width: 0;
+.tile { position: relative; min-width: 0; }
+.tile-open, .featured-open {
+  display: block;
+  width: 100%;
   padding: 0;
   border: 0;
-  border-radius: 18px;
-  overflow: hidden;
-  aspect-ratio: 1;
   background: #f3e2d4;
+  overflow: hidden;
+}
+.tile-open {
+  aspect-ratio: 1;
+  border-radius: 18px;
   box-shadow: 0 8px 18px rgba(76, 18, 34, 0.06);
 }
-.photo-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-grid img, .featured-open img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.heart {
+  border: 0;
+  border-radius: 999px;
+  min-height: 36px;
+  padding: 0 10px;
+  background: rgba(255, 250, 246, 0.94);
+  color: var(--maroon);
+  font-weight: 700;
+  line-height: 1;
+}
+.heart.is-liked { background: var(--rani); color: #fffaf6; }
+.tile .heart { position: absolute; left: 8px; bottom: 8px; }
+
+.featured { min-width: 0; margin: 4px 0 14px; }
+.featured h3 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 1.45rem;
+  color: var(--maroon);
+}
+.featured-row {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 6px;
+}
+.featured-card {
+  flex: 0 0 min(70vw, 220px);
+  scroll-snap-align: start;
+  min-width: 0;
+}
+.featured-open {
+  aspect-ratio: 4 / 5;
+  border-radius: 18px;
+  box-shadow: 0 10px 24px rgba(76, 18, 34, 0.08);
+}
+.featured-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  min-width: 0;
+}
+.featured-tag {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--maroon);
+}
 .photo-grid .missing { height: 100%; display: grid; place-items: center; padding: 8px; text-align: center; color: var(--muted); }
 
 #lightbox {
@@ -504,14 +563,15 @@ input[type="text"] {
   .hero { margin: 18px 22px 0; }
   .panel { padding: 8px 28px 36px; }
   .nav {
-    position: sticky;
-    top: 10px;
+    position: static;
+    top: auto;
     bottom: auto;
     width: min(520px, calc(100% - 32px));
     margin: 14px auto 0;
   }
   .nav button { flex-direction: row; justify-content: center; font-size: 0.95rem; padding: 10px 12px; }
   .photo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .featured-card { flex-basis: 220px; }
   .upload-card { padding: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
